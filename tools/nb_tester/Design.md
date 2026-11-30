@@ -67,7 +67,7 @@ To test entire test suites or individual tutorials against candidate models (e.g
 ```
                       ┌─────────────────────────────────────┐
                       │   Original Notebook (.ipynb file)   │
-                      │  (MODEL_ID = "gemini-2.5-flash")    │
+                      │  (MODEL_ID = "gemini-4-hydrogen")   │
                       └──────────────────┬──────────────────┘
                                          │ (Deepcopy in memory)
                                          ▼

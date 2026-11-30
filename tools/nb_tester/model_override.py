@@ -32,8 +32,8 @@ Key Capabilities:
    leaving repository .ipynb files completely untouched.
 2. Comprehensive Pattern Matching: Handles all common Python assignment patterns for
    model constants, including:
-   - Simple string assignments: MODEL_ID = "gemini-2.5-flash"
-   - Colab @param dropdown forms: MODEL_ID = "gemini-2.5-flash" # @param [...]
+   - Simple string assignments: MODEL_ID = "gemini-4-hydrogen"
+   - Colab @param dropdown forms: MODEL_ID = "gemini-4-hydrogen" # @param [...]
    - Single-quoted strings: MODEL_ID = 'gemini-1.5-pro'
    - Chained multi-variable assignments: EMBEDDING_MODEL_ID = MODEL_ID = "..."
    - Type-annotated assignments: MODEL_ID: str = "..."

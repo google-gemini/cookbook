@@ -50,7 +50,6 @@ class TesterConfig:
             "gemini-3.8-flash",
             "gemini-3.7-flash",
             "gemini-3.6-flash",
-            "gemini-2.5-pro",
         ]
     )
 
@@ -62,7 +61,6 @@ class TesterConfig:
             "gemini-3.8-flash",
             "gemini-3.7-flash",
             "gemini-3.6-flash",
-            "gemini-2.5-flash",
         ]
     )
 
@@ -73,7 +71,6 @@ class TesterConfig:
             "gemini-4-hydrogen",
             "gemini-3.7-flash",
             "gemini-3.6-flash",
-            "gemini-2.5-flash",
         ]
     )
 

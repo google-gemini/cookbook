@@ -72,7 +72,7 @@ python3 -m tools.nb_tester.cli --changed
 python3 -m tools.nb_tester.cli --notebook quickstarts/Get_started_thinking.ipynb --model gemini-3.1-pro-preview
 
 # Run all quickstarts with model override in parallel
-python3 -m tools.nb_tester.cli --all --model gemini-3.7-flash --workers 4
+python3 -m tools.nb_tester.cli --all --model gemini-3.8-flash --workers 4
 ```
 
 ### 6. Run Full Suite in Parallel

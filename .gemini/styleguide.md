@@ -29,15 +29,26 @@ This guide is mostly about the python content and the notebook, but don't forget
 
 ## Repository scope and redirects
 
-* **Prohibited use policy:** If a PR appears to involve a restricted use case under [Google's Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy), call out the concern in the review and do not approve the PR until it is resolved. Restricted uses include NFTs, crytocurrencies, automated credit or loan eligibility decisions, biometric background profiling, and unauthorized surveillance.
+* **Prohibited use policy:** If a PR appears to involve a restricted use case under [Google's Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy), call out the concern in the review and do not approve the PR until it is resolved. Restricted uses include NFTs, cryptocurrencies, automated credit or loan eligibility decisions, biometric background profiling, and unauthorized surveillance.
 * **Gemma models:** If a PR is specifically about Gemma open models, such as Gemma fine-tuning or Logit Lens, direct the author to [google-gemma/cookbook](https://github.com/google-gemma/cookbook).
 * **Gemini Enterprise Agent Platform (fka. Vertex AI) workflows and administration:** Redirect notebooks specifically focused on enterprise Vertex AI or Gemini Enterprise Agent Platform infrastructure, pipelines, or Google Cloud administration to [GoogleCloudPlatform/generative-ai](https://github.com/GoogleCloudPlatform/generative-ai). Direct SDK bugs to their dedicated repos (ex: [googleapis/python-genai](https://github.com/googleapis/python-genai)).
 * **Google AI Studio:** Direct questions or PRs about Google AI Studio, including API key generation or project settings, to the [Google AI Developer Forum](https://discuss.ai.google.dev/c/gemini-api/4) or official [Google AI Studio documentation](https://aistudio.google.com/docs/ai-studio-quickstart).
 * **Promotional content:** Call out in the review PRs that primarily promote a paid or proprietary third-party service. Third-party integrations must provide clear technical learning value.
 
+## Internal tooling (`tools/`)
+
+* **Active `main`-branch bugs only:** Our priority is maintaining the notebooks themselves. Changes to internal scripts under `tools/` are only accepted when they fix a concrete bug **actively affecting existing notebooks, Markdown files, or CI checks on the `main` branch**. If a PR only addresses theoretical or synthetic edge cases that do not occur on `main`, call it out in the review and recommend closing it; latent edge cases are fixed organically when they happen in practice.
+* **No unit tests for `tools/`:** Internal helper scripts under `tools/` do not need unit tests, and we do not want to multiply or maintain unit test suites (`tools/test_*.py`). Never ask authors to add unit tests for `tools/` changes, and ask to remove any new unit test files or unit test additions submitted for `tools/`.
+
+## Editorial and cosmetic changes
+
+* **Small PRs must fix something that is actually wrong:** a broken or incorrect link, a cell that errors, an outdated model or API call, or a genuine typo. Call out in the review and recommend closing PRs that only restyle content, such as heading renames, rewording that doesn't fix an error, adding boilerplate sections to existing notebooks, or changing links that already work.
+* **Lint warnings are not a to-do list:** `nblint` *warnings* (as opposed to errors) are recommendations for authors of new content. Do not accept standalone PRs whose purpose is to clear warnings in notebooks they don't otherwise change.
+* **Bundle related fixes:** several small fixes of the same kind (for example typos across notebooks) must be submitted as a single PR. Recommend closing PRs that split one sweep into many and ask the author to resubmit them combined.
+
 ## Dependencies and third-party frameworks
 
-* **Avoid unnecessary orchestration frameworks:** Do not introduce third-party wrapper or orchestration frameworks, such as `langchain`, `llamaindex`, `crewai`, or `litellm`, when `google-genai` supports the demonstrated capability. In that case, it must be clearly explain what the value added of the framework is compared to the official Gemini API/SDK.
+* **Avoid unnecessary orchestration frameworks:** Do not introduce third-party wrapper or orchestration frameworks, such as `langchain`, `llamaindex`, `crewai`, or `litellm`, when `google-genai` supports the demonstrated capability. In that case, it must be clearly explained what the value added of the framework is compared to the official Gemini API/SDK.
 * **Integration exceptions:** Third-party frameworks are permitted when the notebook's explicit purpose is to demonstrate that integration. Place the notebook in the relevant existing integration directory.
 * Keep `%pip install` requirements minimal to ensure fast Colab startup times and avoid dependency conflicts.
 
@@ -96,6 +107,9 @@ Most of the cookbook content is Colab notebooks, which are stored as Json.
 * Ideally we want the outputs to be saved in the notebooks so that one can see what the code does without runnning it. The only exception is when the output is too large (it contains images or videos for ex.).
 * If the `execution_count` has changed to something else than `null`, it usually indicates that the formatting script has not
   been run. A warning should be raised, but only once per notebook. Be very clear that it means that the formatting script must be run, not that the outputs should be removed.
+* **Code and Markdown prose synchronization:** When a PR modifies code cells, always check the surrounding Markdown cells as well (even when those Markdown cells are unchanged in the diff). Raise a review comment if:
+  * The PR adds non-default parameters, API version pins (such as `http_options={'api_version': 'v1beta'}`), or workarounds in code without explaining **why** they are needed in the preceding Markdown text (an inline `#` code comment alone is not sufficient, and feature-specific `v1beta` clients should be initialized in the section that requires them rather than in the notebook's global setup).
+  * Code cells are updated to new SDK methods, models, or parameters while the surrounding Markdown text still describes outdated APIs, model versions, or behavior.
 
 ## Notebook style
 
@@ -117,14 +131,14 @@ Most of the cookbook content is Colab notebooks, which are stored as Json.
 ## Code style
 
 * Notebooks are for people. Write code optimized for clarity.
-* Use the [Google Python Style Guide](http://google.github.io/styleguide/pyguide.html), where applicable. Code formatted
+* Use the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html), where applicable. Code formatted
   by [`pyink`](https://github.com/google/pyink) will always be accepted.
 * Ideally, if you define a function, run it and show us what it does before using it in another function.
 * Demonstrate small parts before combining them into something more complex.
 * Only use helper function when you don't have a choice. If it's only a couple of lines, it's usually better to write them
   everytime so that the readers don't have to check the function definition all the time.
 * When selecting a model, use a colab selector for easier maintainability:
-  `MODEL_ID = "gemini-3.8-flash"  # @param ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro"] {"allow-input": true, "isTemplate": true}`
+  `MODEL_ID = "gemini-4-hydrogen"  # @param ["gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"] {"allow-input": true, "isTemplate": true}`
   * Always use double quotes `"` for string values and list items.
   * Always format the configuration dictionary as valid JSON (with double-quoted keys like `{"allow-input": true, "isTemplate": true}`).
   * Variable naming: `MODEL_ID` is standard for new notebooks. For existing notebooks that already use `MODEL` or `model_name` across downstream cells, keeping the existing variable name is fully compliant and encouraged to prevent broken references.
@@ -152,7 +166,7 @@ Most of the cookbook content is Colab notebooks, which are stored as Json.
 ## Examples
 
 * Keep examples quick and concise.
-* Do not use extra parameters (like temperature) when not needed to keep the focus on what your notebook is illustrating.
+* Do not use extra parameters when not needed to keep the focus on what your notebook is illustrating.
 * If you have to use extra-parameters, explain why and why the specific value the first time you do.
 * **Strictly Forbidden (Blocking Review Error)**: Any examples using `yt-dlp`, `yt_dlp`, `pytube`, `pytubefix`, `youtube-dl`, `youtube_dl`, or equivalent tools that download, rip, or stream YouTube content are strictly forbidden as they violate the [YouTube Terms of Service](https://www.youtube.com/t/terms#c3e2907ca8). Always reject any PR introducing them and instruct the author to pass YouTube URLs natively to the Gemini API via `file_uri` (e.g., `types.Part.from_uri(file_uri="https://www.youtube.com/watch?v=...", mime_type="video/mp4")`).
 * Any crypto or blockchain related topics are also forbidden
@@ -175,7 +189,7 @@ Most of the cookbook content is Colab notebooks, which are stored as Json.
 ## Indentation
 
 * **Use 4 spaces per indentation level.** (PEP 8 recommendation)
-* When a function has multiple parameters, expend it on multiple lines with proper indentation for better readability:
+* When a function has multiple parameters, expand it on multiple lines with proper indentation for better readability:
     ```python
     interaction = client.interactions.create(
         model=MODEL_ID,

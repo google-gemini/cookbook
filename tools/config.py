@@ -151,7 +151,7 @@ PIP_MAGIC_INSTALL_REGEX: Pattern = re.compile(r'^\s*%pip\s+install', re.MULTILIN
 # ==============================================================================
 
 # Regex to detect Colab form model selectors
-# e.g.: MODEL_ID = "gemini-3.7-flash" # @param ["gemini-3.1-pro-preview", "gemini-3.7-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro"]
+# e.g.: MODEL_ID = "gemini-3.8-flash" # @param ["gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
 MODEL_PARAM_SELECTOR_REGEX: Pattern = re.compile(
     r'(?:MODEL_ID|model_id|MODEL|model)\s*=\s*["\']([^"\']+)["\']\s*#\s*@param\s*(\[[^\]]*\])',
     re.MULTILINE
@@ -162,12 +162,13 @@ def get_model_sort_key(model_name: str) -> tuple:
     
     Order:
       1. Family / Media type category (General Gemini -> Live -> TTS -> Omni -> Image -> Embeddings -> Veo -> Imagen -> Lyria -> Other)
-      2. Generation version descending (e.g. 3.x before 2.x before 1.x)
-      3. Capability tier ascending: Pro (most capable) -> Flash -> Flash-Lite / 8b (least capable)
-      4. Specific version descending (e.g. 3.7 before 3.1)
+      2. Generation version descending (e.g. 4.x before 3.x before 2.x before 1.x)
+      3. Capability tier (most to least capable):
+         Ultra -> Carbon -> Argon / Pro -> Neon -> Hydrogen / Flash -> Flash-Lite / 8b
+      4. Specific version descending (e.g. 3.8 before 3.1)
     
     Args:
-        model_name: The string ID of the model (e.g. 'gemini-3.7-flash').
+        model_name: The string ID of the model (e.g. 'gemini-4-hydrogen').
         
     Returns:
         A tuple sort key where lower values appear earlier in the list.
@@ -210,14 +211,18 @@ def get_model_sort_key(model_name: str) -> tuple:
     # Generation bucket (e.g. 300 for 3.x, 200 for 2.x, 400 for 4.x)
     gen_bucket = (gen_score // 100) * 100 if gen_score >= 100 else gen_score
 
-    # 3. Capability tier ranking
+    # 3. Capability tier ranking (lower rank = more capable, appears earlier)
     if "ultra" in cleaned:
         tier_rank = 5
-    elif "pro" in cleaned:
+    elif "carbon" in cleaned:
+        tier_rank = 8
+    elif "argon" in cleaned or "pro" in cleaned:
         tier_rank = 10
+    elif "neon" in cleaned:
+        tier_rank = 15
     elif "flash-lite" in cleaned or "flash_lite" in cleaned or "8b" in cleaned or "-lite" in cleaned or "clip" in cleaned:
         tier_rank = 30
-    elif "flash" in cleaned:
+    elif "flash" in cleaned or "hydrogen" in cleaned:
         tier_rank = 20
     elif "fast" in cleaned:
         tier_rank = 25

@@ -21,7 +21,7 @@ in Jupyter Notebooks during testing without modifying notebook files on disk.
 
 Problem & Motivation:
 When validating the Gemini API Cookbook against a specific Gemini model version
-(e.g. a newly launched model like gemini-3.7-flash, a flagship preview like
+(e.g. a newly launched model like gemini-3.8-flash, a flagship preview like
 gemini-3.1-pro-preview, or an early-access/canary model), developers and CI
 pipelines need to run the entire notebook test suite with that specific model
 consistently applied, rather than relying on whatever default model was statically
@@ -32,8 +32,8 @@ Key Capabilities:
    leaving repository .ipynb files completely untouched.
 2. Comprehensive Pattern Matching: Handles all common Python assignment patterns for
    model constants, including:
-   - Simple string assignments: MODEL_ID = "gemini-2.5-flash"
-   - Colab @param dropdown forms: MODEL_ID = "gemini-2.5-flash" # @param [...]
+   - Simple string assignments: MODEL_ID = "gemini-4-hydrogen"
+   - Colab @param dropdown forms: MODEL_ID = "gemini-4-hydrogen" # @param [...]
    - Single-quoted strings: MODEL_ID = 'gemini-1.5-pro'
    - Chained multi-variable assignments: EMBEDDING_MODEL_ID = MODEL_ID = "..."
    - Type-annotated assignments: MODEL_ID: str = "..."
@@ -47,7 +47,7 @@ Key Capabilities:
    model string and the newly applied override model for full visibility.
 
 Use Cases:
-1. Testing the whole cookbook against a new Gemini release (e.g. nb_tester --all --model gemini-3.7-flash).
+1. Testing the whole cookbook against a new Gemini release (e.g. nb_tester --all --model gemini-3.8-flash).
 2. Testing specific quickstarts with pre-release or experimental models (e.g. nb_tester -n quickstarts/Get_started_thinking.ipynb --model gemini-3.1-pro-preview).
 3. Running dry-run audits to inspect which notebooks would be affected by a model migration.
 """
@@ -113,6 +113,8 @@ class ModelOverrideTransformer:
             return "omni"
         if "learnlm" in clean:
             return "learnlm"
+        if "decision" in clean:
+            return "decision"
         return "text"
 
     def __init__(self, override_model: Optional[str] = None):

@@ -28,6 +28,8 @@ See below for more detailed guidelines specific to writing notebooks and guides.
 
 Small fixes, such as typos or bug fixes, can be submitted directly via a pull request. If you are looking for a place to start, check out the open issues labeled [`good first issue`](https://github.com/google-gemini/cookbook/labels/good%20first%20issue).
 
+Small fixes must address something that is actually wrong: a broken link, a cell that errors, an outdated model name, a genuine typo. Editorial restyles (heading renames, rewording that doesn't fix an error, boilerplate sections) or PRs that only clear nblint warnings are not accepted. Related fixes must be bundled into a single PR (for example, one PR for all the typos you find, not one per notebook). PRs outside this scope will be closed.
+
 ## Content submission
 
 Before you send a PR, or even write a single line, please file an [issue](https://github.com/google-gemini/cookbook/issues) (or pick an existing [`good first issue`](https://github.com/google-gemini/cookbook/labels/good%20first%20issue)) to discuss the request and receive guidance on how to structure any content you write.
@@ -65,6 +67,13 @@ python tools/nblint_cli.py quickstarts/**/*.ipynb examples/**/*.ipynb
 ```
 
 See [`tools/README.md`](./tools/README.md) for full documentation and options.
+
+## Internal tooling (`tools/`)
+
+The priority is maintaining the notebooks and guides. For the internal helper scripts under [`tools/`](./tools/):
+
+* **Active `main`-branch bugs only:** Only open issues or pull requests for `tools/` when a bug **actively breaks or misformats existing notebooks, Markdown files, or CI checks on the `main` branch**. Issues and PRs targeting theoretical or synthetic edge cases that do not occur on `main` will be closed; latent edge cases are fixed organically if they ever arise in practice.
+* **No unit tests:** Internal scripts under `tools/` do not need unit tests. **Do not submit new unit test files or add unit tests (`tools/test_*.py`)**, as these helper scripts are kept lightweight without maintaining a test suite.
 
 ## Things we consider
 
@@ -126,7 +135,7 @@ See [`.gemini/styleguide.md`](./.gemini/styleguide.md) for the full list and res
 ## Code Style
 
 * Notebooks are for people. Write code optimized for clarity.
-* Use the [Google Python Style Guide](http://google.github.io/styleguide/pyguide.html), where applicable. Code formatted by [`pyink`](https://github.com/google/pyink) will always be accepted.
+* Use the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html), where applicable. Code formatted by [`pyink`](https://github.com/google/pyink) will always be accepted.
 * **Use 4 spaces per indentation level.** (PEP 8 recommendation)
 * In particular, defining functions and variables takes extra spaces around the `=` sign, while function parameters don't:
     ```python
@@ -162,11 +171,11 @@ See [`.gemini/styleguide.md`](./.gemini/styleguide.md) for the full list and res
 * Demonstrate small parts before combining them into something more complex.
 * If you define a function, ideally run it and show its output immediately before using it in another function or a more complex block.
 * Only use helper functions when necessary (e.g., for code reuse or complexity management). If a piece of logic is only a couple of lines and used once, it's often clearer to write it inline so readers don't have to look up the function definition. Hide helper function definitions using `# @title`.
-* Keep examples quick and concise. Do not add extra options or parameters (like `temperature`) without explaining them; focus on what you want to showcase.
+* Keep examples quick and concise. Do not add extra options or parameters without explaining them; focus on what you want to showcase.
 * If you *must* use extra parameters, explain *why* they are needed and the reasoning behind the specific value the first time you use them.
 * When selecting a model, use a Colab form selector for easier maintainability:
     ```python
-    MODEL_ID = "gemini-3.8-flash"  # @param ["gemini-4-argon", "gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro"] {"allow-input": true, "isTemplate": true}
+    MODEL_ID = "gemini-4-hydrogen"  # @param ["gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"] {"allow-input": true, "isTemplate": true}
     ```
 * Some notebooks can benefit from having a form to update the prompt:
     ```python
@@ -177,7 +186,7 @@ See [`.gemini/styleguide.md`](./.gemini/styleguide.md) for the full list and res
     prompt = "Draw a square around the fox' shadow"  # @param ["Find the two origami animals.", "Where are the origamis' shadows?","Draw a square around the fox' shadow"] {"allow-input":true}
     ```
 * To ensure notebook text remains accurate, present model metadata (like context window size) by executing code, not by hardcoding it in Markdown.
-    * Example: Instead of writing "This model has a 1M token context window", display the output of `client.models.get('models/gemini-3.7-flash').input_token_limit`.
+    * Example: Instead of writing "This model has a 1M token context window", display the output of `client.models.get('models/gemini-3.8-flash').input_token_limit`.
 
 ## Naming Conventions
 
@@ -211,7 +220,7 @@ See [`.gemini/styleguide.md`](./.gemini/styleguide.md) for the full list and res
 
 * Be consistent about how you save your notebooks (e.g., with ToC open, potentially omitting outputs) to keep JSON diffs manageable. In-repo tools like [`nbfmt` and `nblint`](./tools/README.md) help enforce consistency.
 * Consider setting the "Omit code cell output when saving this notebook" option if outputs (like inline images) make diffs too large for GitHub.
-* [ReviewNB.com](http://reviewnb.com) can assist with reviewing notebook diffs in pull requests.
+* [ReviewNB.com](https://www.reviewnb.com) can assist with reviewing notebook diffs in pull requests.
 * Use the [Open in Colab](https://chrome.google.com/webstore/detail/open-in-colab/iogfkhleblhcpcekbiedikdehleodpjo) browser extension to easily open GitHub notebooks in Colab.
 * The easiest way to edit a notebook tracked in GitHub is often:
     1.  Open the notebook in Colab directly from the GitHub branch you intend to edit.

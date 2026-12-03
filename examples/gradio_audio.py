@@ -15,26 +15,16 @@
 """
 ## Setup
 
-The gradio-webrtc install fails unless you have ffmpeg@6, on mac:
-
-```
-brew uninstall ffmpeg
-brew install ffmpeg@6
-brew link ffmpeg@6
-```
-
 Create a virtual python environment, then install the dependencies for this script:
 
 ```
-pip install websockets numpy gradio-webrtc "gradio>=5.9.1"
+pip install websockets numpy fastrtc "gradio>=5.9.1"
 ```
 
-If installation fails it may be
-
-Before running this script, ensure the `GOOGLE_API_KEY` environment
+Before running this script, set the GEMINI_API_KEY environment variable
 
 ```
-$ export GOOGLE_API_KEY ='add your key here'
+$ export GEMINI_API_KEY='add your key here'
 ```
 
 You can get an api-key from Google AI Studio (https://aistudio.google.com/apikey)
@@ -44,7 +34,7 @@ You can get an api-key from Google AI Studio (https://aistudio.google.com/apikey
 To run the script:
 
 ```
-python gemini_gradio_audio.py
+python gradio_audio.py
 ```
 
 On the gradio page (http://127.0.0.1:7860/) click record, and talk, gemini will reply. But note that interruptions
@@ -58,19 +48,19 @@ import json
 import numpy as np
 import gradio as gr
 import websockets.sync.client
-from gradio_webrtc import StreamHandler, WebRTC
+from fastrtc import StreamHandler, WebRTC
 
 __version__ = "0.0.3"
 
-KEY_NAME="GOOGLE_API_KEY"
+KEY_NAME="GEMINI_API_KEY"
 
 # Configuration and Utilities
 class GeminiConfig:
     """Configuration settings for Gemini API."""
-    def __init__(self):
-        self.api_key = os.getenv(KEY_NAME)
+    def __init__(self, api_key=None):
+        self.api_key = api_key or os.getenv(KEY_NAME)
         self.host = "generativelanguage.googleapis.com"
-        self.model = "models/gemini-3.7-flash"
+        self.model = "models/gemini-3.8-live"
         self.ws_url = f"wss://{self.host}/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key={self.api_key}"
 
 class AudioProcessor:
@@ -81,12 +71,10 @@ class AudioProcessor:
         encoded = base64.b64encode(data.tobytes()).decode("UTF-8")
         return {
             "realtimeInput": {
-                "mediaChunks": [
-                    {
-                        "mimeType": f"audio/pcm;rate={sample_rate}",
-                        "data": encoded,
-                    }
-                ],
+                "audio": {
+                    "mimeType": f"audio/pcm;rate={sample_rate}",
+                    "data": encoded,
+                },
             },
         }
 
@@ -99,9 +87,9 @@ class AudioProcessor:
 # Gemini Interaction Handler
 class GeminiHandler(StreamHandler):
     """Handles streaming interactions with the Gemini API."""
-    def __init__(self, expected_layout="mono", output_sample_rate=24000, output_frame_size=480) -> None:
+    def __init__(self, expected_layout="mono", output_sample_rate=24000, output_frame_size=480, api_key=None) -> None:
         super().__init__(expected_layout, output_sample_rate, output_frame_size, input_sample_rate=24000)
-        self.config = GeminiConfig()
+        self.config = GeminiConfig(api_key)
         self.ws = None
         self.all_output_data = None
         self.audio_processor = AudioProcessor()
@@ -112,21 +100,28 @@ class GeminiHandler(StreamHandler):
             expected_layout=self.expected_layout,
             output_sample_rate=self.output_sample_rate,
             output_frame_size=self.output_frame_size,
+            api_key=self.config.api_key,
         )
 
     def _initialize_websocket(self):
         """Initializes the WebSocket connection to the Gemini API."""
+        ws = None
         try:
-            self.ws = websockets.sync.client.connect(self.config.ws_url, timeout=3000)
+            ws = websockets.sync.client.connect(self.config.ws_url, timeout=3000)
             initial_request = {"setup": {"model": self.config.model,"tools":[{"google_search": {}}]}}
-            self.ws.send(json.dumps(initial_request))
-            setup_response = json.loads(self.ws.recv())
+            ws.send(json.dumps(initial_request))
+            setup_response = json.loads(ws.recv())
             print(f"Setup response: {setup_response}")
+            self.ws = ws
         except websockets.exceptions.WebSocketException as e:
             print(f"WebSocket connection failed: {str(e)}")
+            if ws:
+                ws.close()
             self.ws = None
         except Exception as e:
             print(f"Setup failed: {str(e)}")
+            if ws:
+                ws.close()
             self.ws = None
 
     def receive(self, frame: tuple[int, np.ndarray]) -> None:
@@ -134,19 +129,12 @@ class GeminiHandler(StreamHandler):
         try:
             if not self.ws:
                 self._initialize_websocket()
-
+            if not self.ws:
+                return  # connection failed; the next frame will retry
             sample_rate, array = frame
-            message = {"realtimeInput": {"mediaChunks": []}}
-
             if sample_rate > 0 and array is not None:
                 array = array.squeeze()
-                audio_data = self.audio_processor.encode_audio(array, self.output_sample_rate)
-                message["realtimeInput"]["mediaChunks"].append({
-                    "mimeType": f"audio/pcm;rate={self.output_sample_rate}",
-                    "data": audio_data["realtimeInput"]["mediaChunks"][0]["data"],
-                })
-
-            if message["realtimeInput"]["mediaChunks"]:
+                message = self.audio_processor.encode_audio(array, self.output_sample_rate)
                 self.ws.send(json.dumps(message))
         except Exception as e:
             print(f"Error in receive: {str(e)}")
@@ -244,7 +232,7 @@ def registry(
                     </div>
                     """
                 )
-                gemini_handler = GeminiHandler()
+                gemini_handler = GeminiHandler(api_key=api_key)
                 with gr.Row():
                     audio = WebRTC(label="Voice Chat", modality="audio", mode="send-receive")
 
@@ -259,6 +247,6 @@ def registry(
 
 # Launch the Gradio interface
 gr.load(
-    name="gemini-3.7-flash",
+    name="gemini-3.8-live",
     src=registry,
 ).launch()

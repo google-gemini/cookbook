@@ -16,7 +16,7 @@
 
 /* Markdown (render)
 # Gemini API: Audio Quickstart
-This notebook provides an example of how to prompt Gemini Flash using an audio file. In this case, you'll use a [sound recording](https://www.jfklibrary.org/asset-viewer/archives/jfkwha-006) of President John F. Kennedyâ€™s 1961 State of the Union address.
+This notebook provides an example of how to prompt Gemini Flash using an audio file. In this case, you'll use a [sound recording](https://www.jfklibrary.org/asset-viewer/archives/jfkwha-006) of President John F. Kennedy's 1961 State of the Union address.
 */
 
 /* Markdown (render)
@@ -53,7 +53,7 @@ For more information about all Gemini models, check the [documentation](https://
 */
 
 // [CODE STARTS]
-MODEL_ID = "gemini-3.7-flash"; // e.g., "gemini-3.7-flash", "gemini-3.1-pro-preview"
+MODEL_ID = "gemini-4-hydrogen"; // e.g., "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"
 // [CODE ENDS]
 
 /* Markdown (render)

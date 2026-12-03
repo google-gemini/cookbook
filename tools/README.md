@@ -76,7 +76,7 @@ python tools/check_all_links.py --all
 ## 2. Lint Rules Reference
 
 ### Python Syntax Rules (`tools/nblint/rules/syntax.py`)
-- **`syntax::code_cell`**: Parses every code cell with `ast.parse` (after neutralizing IPython magics, shell escapes, and skipping `%%` cell magics) and reports the cell index and line of any `SyntaxError`.
+- **`syntax::code_cell`**: Parses code cells, including `%%time` bodies, with `ast.parse` after neutralizing IPython magics and shell escapes. Other `%%` cell magics are skipped. Reports the cell index and original line of any `SyntaxError`.
 
 ### Structure Rules (`tools/nblint/rules/structure.py`)
 - **`structure::copyright`**: Verifies that cell 0 contains a valid Google / Gemini copyright statement (`##### Copyright 2026 Google LLC.`).
@@ -99,10 +99,10 @@ python tools/check_all_links.py --all
 - **`gemini::model_selector`**:
   - Verifies that model selectors use the canonical Colab form pattern:
     ```python
-    MODEL_ID = "gemini-3.7-flash" # @param ["gemini-3.1-pro-preview", "gemini-3.7-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro"] {"allow-input":true, isTemplate: true}
+    MODEL_ID = "gemini-3.8-flash" # @param ["gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite"] {"allow-input":true, isTemplate: true}
     ```
   - Verifies that the default assigned model exists in the option list.
-  - Verifies that models in the list are sorted in logical order from most capable to least capable: **current generation (Pro $\rightarrow$ Flash $\rightarrow$ Flash-Lite)**, followed by **previous generation (e.g. Pro 2.5)**.
+  - Verifies that models in the list are sorted in logical order from most capable to least capable: **current generation (Pro $\rightarrow$ Flash $\rightarrow$ Flash-Lite)**, followed by **previous generation (e.g. Gemini 3.x)**.
 
 ---
 

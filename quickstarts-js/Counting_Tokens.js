@@ -63,7 +63,7 @@ ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 The models available through the Gemini API have context windows that are measured in tokens. These define how much input you can provide, and how much output the model can generate, and combined are referred to as the "context window". This information is available directly through [the API](https://ai.google.dev/api/rest/v1/models/get) and in the [models](https://ai.google.dev/models/gemini) documentation.
 
-In this example you can see the `gemini-3.7-flash` model has an 1M tokens context window. If you need more, Pro models have an even bigger 2M tokens context window.
+In this example you can see the `gemini-4-hydrogen` model has a unified 1M-token (`1,048,576`) context window shared across input, thinking, and output tokens.
 */
 
 // [CODE STARTS]
@@ -92,7 +92,7 @@ The API provides an endpoint for counting the number of tokens in a request: [`a
 
 ### Choose a model
 
-Now select the model you want to use in this guide, either by selecting one in the list or writing it down. Keep in mind that some models, like the 2.5 ones are thinking models and thus take slightly more time to respond (cf. [thinking notebook](https://github.com/google-gemini/cookbook/blob/main/quickstarts-js/Get_started_thinking.js) for more details and in particular learn how to switch the thiking off).
+Now select the model you want to use in this guide, either by selecting one in the list or writing it down. Keep in mind that some models, like the 2.5 ones, are thinking models and thus take slightly more time to respond (cf. [thinking notebook](https://github.com/google-gemini/cookbook/blob/main/quickstarts-js/Get_started_thinking.js) for more details and in particular learn how to turn thinking off).
 
 The tokenization should be more or less the same for each of the Gemini models, but you can still switch between the different ones to double-check.
 
@@ -100,7 +100,7 @@ For more information about all Gemini models, check the [documentation](https://
 */
 
 // [CODE STARTS]
-MODEL_ID = "gemini-3.7-flash"; // e.g., "gemini-3.7-flash", "gemini-3.1-pro-preview"
+MODEL_ID = "gemini-4-hydrogen"; // e.g., "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"
 // [CODE ENDS]
 
 /* Markdown (render)
@@ -138,7 +138,7 @@ console.log(genResponse.text);
 
 Indeed it is!
 
-This is a classic example of a **pangram**â€”a sentence that contains every letter of the alphabet at least once.
+This is a classic example of a **pangram**—a sentence that contains every letter of the alphabet at least once.
 
 It&#x27;s famously used for testing typewriters, keyboards, and fonts, as it allows you to see all the letters in action. It&#x27;s remarkably efficient and widely recognized!
 

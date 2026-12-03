@@ -62,12 +62,12 @@ flowchart TD
 
 ## 4. In-Memory Dynamic Model Overriding (`--model <name>`)
 
-To test entire test suites or individual tutorials against candidate models (e.g. `gemini-3.7-flash`, `gemini-3.1-pro-preview`) without permanently modifying repository notebooks, `nb_tester` integrates an in-memory AST and regex transformer:
+To test entire test suites or individual tutorials against candidate models (e.g. `gemini-3.8-flash`, `gemini-3.1-pro-preview`) without permanently modifying repository notebooks, `nb_tester` integrates an in-memory AST and regex transformer:
 
 ```
                       ┌─────────────────────────────────────┐
                       │   Original Notebook (.ipynb file)   │
-                      │  (MODEL_ID = "gemini-2.5-flash")    │
+                      │  (MODEL_ID = "gemini-4-hydrogen")   │
                       └──────────────────┬──────────────────┘
                                          │ (Deepcopy in memory)
                                          ▼

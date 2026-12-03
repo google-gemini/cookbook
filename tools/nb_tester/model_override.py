@@ -21,7 +21,7 @@ in Jupyter Notebooks during testing without modifying notebook files on disk.
 
 Problem & Motivation:
 When validating the Gemini API Cookbook against a specific Gemini model version
-(e.g. a newly launched model like gemini-3.7-flash, a flagship preview like
+(e.g. a newly launched model like gemini-3.8-flash, a flagship preview like
 gemini-3.1-pro-preview, or an early-access/canary model), developers and CI
 pipelines need to run the entire notebook test suite with that specific model
 consistently applied, rather than relying on whatever default model was statically
@@ -47,7 +47,7 @@ Key Capabilities:
    model string and the newly applied override model for full visibility.
 
 Use Cases:
-1. Testing the whole cookbook against a new Gemini release (e.g. nb_tester --all --model gemini-3.7-flash).
+1. Testing the whole cookbook against a new Gemini release (e.g. nb_tester --all --model gemini-3.8-flash).
 2. Testing specific quickstarts with pre-release or experimental models (e.g. nb_tester -n quickstarts/Get_started_thinking.ipynb --model gemini-3.1-pro-preview).
 3. Running dry-run audits to inspect which notebooks would be affected by a model migration.
 """

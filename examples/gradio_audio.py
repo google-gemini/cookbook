@@ -57,8 +57,8 @@ KEY_NAME="GEMINI_API_KEY"
 # Configuration and Utilities
 class GeminiConfig:
     """Configuration settings for Gemini API."""
-    def __init__(self):
-        self.api_key = os.getenv(KEY_NAME)
+    def __init__(self, api_key=None):
+        self.api_key = api_key or os.getenv(KEY_NAME)
         self.host = "generativelanguage.googleapis.com"
         self.model = "models/gemini-3.8-live"
         self.ws_url = f"wss://{self.host}/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key={self.api_key}"
@@ -87,9 +87,9 @@ class AudioProcessor:
 # Gemini Interaction Handler
 class GeminiHandler(StreamHandler):
     """Handles streaming interactions with the Gemini API."""
-    def __init__(self, expected_layout="mono", output_sample_rate=24000, output_frame_size=480) -> None:
+    def __init__(self, expected_layout="mono", output_sample_rate=24000, output_frame_size=480, api_key=None) -> None:
         super().__init__(expected_layout, output_sample_rate, output_frame_size, input_sample_rate=24000)
-        self.config = GeminiConfig()
+        self.config = GeminiConfig(api_key)
         self.ws = None
         self.all_output_data = None
         self.audio_processor = AudioProcessor()
@@ -100,6 +100,7 @@ class GeminiHandler(StreamHandler):
             expected_layout=self.expected_layout,
             output_sample_rate=self.output_sample_rate,
             output_frame_size=self.output_frame_size,
+            api_key=self.config.api_key,
         )
 
     def _initialize_websocket(self):
@@ -231,7 +232,7 @@ def registry(
                     </div>
                     """
                 )
-                gemini_handler = GeminiHandler()
+                gemini_handler = GeminiHandler(api_key=api_key)
                 with gr.Row():
                     audio = WebRTC(label="Voice Chat", modality="audio", mode="send-receive")
 

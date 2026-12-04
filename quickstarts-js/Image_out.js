@@ -841,7 +841,7 @@ for (const part of response.candidates[0].content.parts) {
 textPrompt = "Restore and colorize this image from 1932.";
 
 bwImage = await fetchImage(
-  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Lunch_atop_a_Skyscraper_-_Charles_Clyde_Ebbets.jpg/1374px-Lunch_atop_a_Skyscraper_-_Charles_Clyde_Ebbets.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Lunch_atop_a_Skyscraper_-_Charles_Clyde_Ebbets.jpg/1280px-Lunch_atop_a_Skyscraper_-_Charles_Clyde_Ebbets.jpg",
 );
 
 response = await ai.models.generateContent({

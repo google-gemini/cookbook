@@ -57,6 +57,8 @@ EXCLUDED_README_NOTEBOOKS: Set[str] = {
     "quickstarts/Get_started_imagen.ipynb",
     "quickstarts/Get_started_imagen_rest.ipynb",
     "quickstarts/rest/Imagen_REST.ipynb",
+    "quickstarts/Get_started_Veo.ipynb",
+    "quickstarts/Get_started_Veo_REST.ipynb",
     "examples/Object_detection.ipynb",
     "examples/Google_IO2025_Live_Coding.ipynb",
 }

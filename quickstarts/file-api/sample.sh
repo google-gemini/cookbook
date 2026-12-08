@@ -46,7 +46,7 @@ curl "${BASE_URL}/upload/v1beta/files?key=${api_key}" \
   -H "X-Goog-Upload-Header-Content-Length: ${NUM_BYTES}" \
   -H "X-Goog-Upload-Header-Content-Type: ${MIME_TYPE}" \
   -H "Content-Type: application/json" \
-  -d "{'file': {'display_name': '${display_name}'}}"
+  -d '{"file": {"display_name": "'"${display_name}"'"}}'
 upload_url=$(grep "x-goog-upload-url: " "${tmp_header_file}" | cut -d" " -f2 | tr -d "\r")
 rm "${tmp_header_file}"
 

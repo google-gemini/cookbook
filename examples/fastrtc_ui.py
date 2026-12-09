@@ -25,7 +25,7 @@ To install the dependencies for this script, run:
 pip install fastrtc google-genai python-dotenv
 ```
 
-If the `GOOGLE_API_KEY` environment variable is set,
+If the `GEMINI_API_KEY` environment variable is set,
 it will automatically be used. Otherwise, you will be prompted
 to enter it.
 
@@ -35,7 +35,7 @@ to enter it.
 To run the script:
 
 ```
-python live_api_ui.py
+python fastrtc_ui.py
 ```
 """
 
@@ -145,7 +145,7 @@ with gr.Blocks() as demo:
         <div style='text-align: center'>
             <h1>Gen AI SDK Voice Chat</h1>
             <p>Speak with Gemini using real-time audio streaming</p>
-            <p>Get an API Key <a href="https://support.google.com/googleapi/answer/6158862?hl=en">here</a></p>
+            <p>Get an API Key <a href="https://ai.google.dev/gemini-api/docs/api-key">here</a></p>
         </div>
     """
     )

@@ -60,8 +60,8 @@ class GeminiConfig:
     def __init__(self, api_key=None):
         self.api_key = api_key or os.getenv(KEY_NAME)
         self.host = "generativelanguage.googleapis.com"
-        self.model = "models/gemini-3.8-live"
-        self.ws_url = f"wss://{self.host}/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key={self.api_key}"
+        self.model = "models/gemini-4-live"
+        self.ws_url = f"wss://{self.host}/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key={self.api_key}"
 
 class AudioProcessor:
     """Handles encoding and decoding of audio data."""
@@ -247,6 +247,6 @@ def registry(
 
 # Launch the Gradio interface
 gr.load(
-    name="gemini-3.8-live",
+    name="gemini-4-live",
     src=registry,
 ).launch()

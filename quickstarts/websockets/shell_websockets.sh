@@ -25,8 +25,8 @@
 #    (or relevant binary from https://github.com/vi/websocat/releases)
 
 echo "HOST: ${HOST:=generativelanguage.googleapis.com}"
-echo "MODEL: ${MODEL:=gemini-2.5-flash-native-audio-latest}"
-API_KEY=${GOOGLE_API_KEY:?Please set \$GOOGLE_API_KEY}
+echo "MODEL: ${MODEL:=gemini-4-live}"
+API_KEY=${GEMINI_API_KEY:-${GOOGLE_API_KEY:?Please set \$GEMINI_API_KEY}}
 
 echo "Starting..."
 
@@ -52,7 +52,7 @@ socket_pid=$!
 echo "Model connected."
 
 # Issue setup handshake.
-echo '{"setup": {"model": "models/'${MODEL}'", "response_modalities":["TEXT"]}}' |tee >(jq) >gemini_input
+echo '{"setup": {"model": "models/'${MODEL}'", "generationConfig": {"responseModalities": ["AUDIO"]}, "outputAudioTranscription": {}}}' |tee >(jq) >gemini_input
 
 # Generate something.
 echo '{"client_content": { "turn_complete": true, "turns": [{"role": "user", "parts": [{"text": "what is 10 + 10?"}]}]}}' |tee >(jq) >gemini_input

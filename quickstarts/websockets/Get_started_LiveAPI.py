@@ -74,7 +74,7 @@ RECEIVE_SAMPLE_RATE = 24000
 CHUNK_SIZE = 512
 
 host = "generativelanguage.googleapis.com"
-model = "gemini-3.8-live"
+model = "gemini-4-live"
 DEFAULT_MODE="camera"
 
 

@@ -22,7 +22,7 @@ This script launches a pure-python web-based UI for the Gen AI SDK Voice Chat.
 To install the dependencies for this script, run:
 
 ```
-pip install fastrtc google-genai python-dotenv
+pip install fastrtc "google-genai>=3.2.0" python-dotenv
 ```
 
 If the `GEMINI_API_KEY` environment variable is set,
@@ -99,7 +99,7 @@ class GeminiHandler(AsyncStreamHandler):
 
         client = genai.Client(
             api_key=api_key or os.getenv("GEMINI_API_KEY"),
-            http_options={"api_version": "v1alpha"},
+            http_options={"api_version": "v1beta"},
         )
 
         config = LiveConnectConfig(
@@ -113,7 +113,7 @@ class GeminiHandler(AsyncStreamHandler):
             ),
         )
         async with client.aio.live.connect(
-            model="gemini-3.8-live", config=config
+            model="gemini-4-live", config=config
         ) as session:
             async for audio in session.start_stream(
                 stream=self.stream(), mime_type="audio/pcm"

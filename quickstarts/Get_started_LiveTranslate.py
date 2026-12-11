@@ -19,7 +19,7 @@
 To install the dependencies for this script, run:
 
 ``` 
-pip install google-genai==2.8.0 pyaudio
+pip install -U "google-genai>=3.2.0" pyaudio
 ```
 
 This script also requires `ffmpeg` to be installed on your system. For example, on macOS:
@@ -212,8 +212,8 @@ async def play_original_audio(original_playback_queue: asyncio.Queue):
         pya.terminate()
 
 async def run(url: str, target_lang: str, original_volume: float = 0.08):
-    # Initialize Google GenAI Client
-    client = genai.Client()
+    # Initialize Google GenAI Client (Live API requires v1beta on google-genai >= 3.0)
+    client = genai.Client(http_options={"api_version": "v1beta"})
     
     # Configure live connection with translation settings
     config = types.LiveConnectConfig(
@@ -230,7 +230,7 @@ async def run(url: str, target_lang: str, original_volume: float = 0.08):
     audio_queue_output = asyncio.Queue()
     original_playback_queue = asyncio.Queue()
 
-    model = "gemini-3.5-live-translate-preview"
+    model = "gemini-4-live-translate"
     print(f"[Info] Connecting to Gemini Live ({model})...")
     
     try:

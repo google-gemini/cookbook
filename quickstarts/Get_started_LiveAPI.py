@@ -19,7 +19,7 @@
 To install the dependencies for this script, run:
 
 ``` 
-pip install google-genai opencv-python pyaudio pillow mss
+pip install -U "google-genai>=3.2.0" opencv-python pyaudio pillow mss
 ```
 
 Before running this script, ensure the `GEMINI_API_KEY` environment
@@ -74,12 +74,13 @@ RECEIVE_SAMPLE_RATE = 24000
 CHUNK_SIZE = 1024
 
 # --- Model Configuration ---
-MODEL = "gemini-3.8-live"
+MODEL = "gemini-4-live"
 DEFAULT_MODE = "camera"
 
 
 client = genai.Client(
     api_key=os.environ.get("GEMINI_API_KEY", os.environ.get("GOOGLE_API_KEY")),
+    http_options={"api_version": "v1beta"},
 )
 
 # Live session configuration

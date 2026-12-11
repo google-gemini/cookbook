@@ -118,8 +118,13 @@ EXCLUDED_TARGETS: Set[str] = (
     else {"URL", "TODO"}
 )
 
-# Regex patterns for Markdown links [text](url) and HTML <a href="url">
-MD_LINK_REGEX = re.compile(r"\[(?P<text>[^\]]*)\]\((?P<url>[^\s\)]+)(?:\s+\"[^\"]*\")?\)")
+# Regex patterns for Markdown links [text](url) and HTML <a href="url">.
+# The link text may contain one level of brackets, so that badge links such as
+# [Open ![image](icon.png)](./target.ipynb) match the outer target. Links nested in
+# the text are extracted separately by extract_markdown_link_urls.
+MD_LINK_REGEX = re.compile(
+    r"\[(?P<text>(?:[^\[\]]|\[[^\[\]]*\])*)\]\((?P<url>[^\s\)]+)(?:\s+\"[^\"]*\")?\)"
+)
 HTML_LINK_REGEX = re.compile(r"<a\s+(?:[^>]*?\s+)?href=[\"'](?P<url>[^\"'>]+)[\"'][^>]*>", re.IGNORECASE)
 HEADING_REGEX = re.compile(r"^(?P<level>#{1,6})\s+(?P<title>.+)$", re.MULTILINE)
 ANCHOR_TAG_REGEX = re.compile(r"<a\s+(?:[^>]*?\s+)?(?:name|id)=[\"'](?P<name>[^\"'>]+)[\"'][^>]*>", re.IGNORECASE)
@@ -362,6 +367,25 @@ def get_changed_files_from_git(repo_root: pathlib.Path) -> Optional[List[str]]:
     return None
 
 
+def extract_markdown_link_urls(text: str) -> List[str]:
+    """Extracts Markdown link targets from text, including links nested in link text.
+
+    For a badge link such as `[Guide ![image](icon.png)](./guide.ipynb)` this returns
+    both the outer target `./guide.ipynb` and the inner image URL `icon.png`.
+
+    Args:
+        text: A line of Markdown.
+
+    Returns:
+        List of link targets in order of appearance of their enclosing link.
+    """
+    urls: List[str] = []
+    for m in MD_LINK_REGEX.finditer(text):
+        urls.append(m.group("url").strip())
+        urls.extend(extract_markdown_link_urls(m.group("text")))
+    return urls
+
+
 def extract_links_from_file(file_path: pathlib.Path) -> List[Tuple[str, int]]:
     """Extracts all links and line/cell numbers from a file.
 
@@ -380,15 +404,15 @@ def extract_links_from_file(file_path: pathlib.Path) -> List[Tuple[str, int]]:
                 if cell.get("cell_type") in ("markdown", "raw"):
                     lines = normalize_cell_source(cell.get("source"))
                     for _, line in filter_unfenced_lines(lines):
-                        for m in MD_LINK_REGEX.finditer(line):
-                            links.append((m.group("url").strip(), cell_idx))
+                        for url in extract_markdown_link_urls(line):
+                            links.append((url, cell_idx))
                         for m in HTML_LINK_REGEX.finditer(line):
                             links.append((m.group("url").strip(), cell_idx))
         else:
             with open(file_path, "r", encoding="utf-8") as f:
                 for line_idx, line in filter_unfenced_lines(f):
-                    for m in MD_LINK_REGEX.finditer(line):
-                        links.append((m.group("url").strip(), line_idx))
+                    for url in extract_markdown_link_urls(line):
+                        links.append((url, line_idx))
                     for m in HTML_LINK_REGEX.finditer(line):
                         links.append((m.group("url").strip(), line_idx))
     except Exception as e:

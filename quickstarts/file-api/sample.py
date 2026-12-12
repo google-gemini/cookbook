@@ -18,21 +18,22 @@ from dotenv import load_dotenv
 
 # Load environment variables from .env file
 load_dotenv()
-api_key = os.environ["GOOGLE_API_KEY"]
+api_key = os.environ.get("GEMINI_API_KEY") or os.environ["GOOGLE_API_KEY"]
 
 # Initialize Google API Client
 client=genai.Client(api_key=api_key)
 
 # Upload a sample file to the client.files API
-file_path = "/content/image.png"
+file_path = os.path.join("sample_data", "gemini_logo.png")
 display_name = "Gemini Logo"
-file_response = client.files.upload(
-    file=open(file_path, "rb"),
-    config={
-        "mime_type":"image/png",
-        "display_name":display_name
-    }
-)
+with open(file_path, "rb") as image_file:
+    file_response = client.files.upload(
+        file=image_file,
+        config={
+            "mime_type":"image/png",
+            "display_name":display_name
+        }
+    )
 print(f"Uploaded file {file_response.display_name} as: {file_response.uri}")
 
 # Retrieve the uploaded file from the client.files.get

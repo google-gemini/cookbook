@@ -18,7 +18,7 @@
 # This script shows you how to use `websocat` to interact with the Gemini 
 # Multimodal Live API.
 
-# You need to set $GOOGLE_API_KEY
+# You need to set $GEMINI_API_KEY
 # And you'll need:
 #  $ sudo apt install jq
 #  $ wget https://github.com/vi/websocat/releases/download/v1.14.0/websocat.x86_64-unknown-linux-musl

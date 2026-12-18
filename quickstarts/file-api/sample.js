@@ -48,7 +48,7 @@ async function run(filePath, fileDisplayName) {
 
     // Make Gemini API LLM call
     const prompt = "Describe the image with a creative description";
-    const model = "models/gemini-4-hydrogen";
+    const model = "models/gemini-helium";
     const contents = {
       contents:[
         {

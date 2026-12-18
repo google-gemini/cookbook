@@ -166,11 +166,11 @@ def get_model_sort_key(model_name: str) -> tuple:
       1. Family / Media type category (General Gemini -> Live -> TTS -> Omni -> Image -> Embeddings -> Veo -> Imagen -> Lyria -> Other)
       2. Generation version descending (e.g. 4.x before 3.x before 2.x before 1.x)
       3. Capability tier (most to least capable):
-         Ultra -> Carbon -> Argon / Pro -> Neon -> Hydrogen / Flash -> Flash-Lite / 8b
+         Ultra -> Carbon -> Argon / Pro -> Neon -> Helium -> Hydrogen / Flash -> Flash-Lite / 8b
       4. Specific version descending (e.g. 3.8 before 3.1)
     
     Args:
-        model_name: The string ID of the model (e.g. 'gemini-4-hydrogen').
+        model_name: The string ID of the model (e.g. 'gemini-helium').
         
     Returns:
         A tuple sort key where lower values appear earlier in the list.
@@ -204,11 +204,14 @@ def get_model_sort_key(model_name: str) -> tuple:
 
     # 2. Generation / Version extraction
     gen_score = 0
-    m = re.search(r"(?:gemini-|veo-|imagen-|lyria-|learnlm-|text-embedding-)?(\d+)(?:\.(\d+))?", cleaned)
-    if m:
-        major = int(m.group(1))
-        minor = int(m.group(2)) if m.group(2) else 0
-        gen_score = major * 100 + minor
+    if "helium" in cleaned and not re.search(r"(?:gemini-|veo-|imagen-|lyria-|learnlm-|text-embedding-)(\d+)", cleaned):
+        gen_score = 400
+    else:
+        m = re.search(r"(?:gemini-|veo-|imagen-|lyria-|learnlm-|text-embedding-)?(\d+)(?:\.(\d+))?", cleaned)
+        if m:
+            major = int(m.group(1))
+            minor = int(m.group(2)) if m.group(2) else 0
+            gen_score = major * 100 + minor
 
     # Generation bucket (e.g. 300 for 3.x, 200 for 2.x, 400 for 4.x)
     gen_bucket = (gen_score // 100) * 100 if gen_score >= 100 else gen_score
@@ -222,6 +225,8 @@ def get_model_sort_key(model_name: str) -> tuple:
         tier_rank = 10
     elif "neon" in cleaned:
         tier_rank = 15
+    elif "helium" in cleaned:
+        tier_rank = 18
     elif "flash-lite" in cleaned or "flash_lite" in cleaned or "8b" in cleaned or "-lite" in cleaned or "clip" in cleaned:
         tier_rank = 30
     elif "flash" in cleaned or "hydrogen" in cleaned:

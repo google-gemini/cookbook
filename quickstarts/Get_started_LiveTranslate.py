@@ -163,6 +163,7 @@ async def receive_responses(session, audio_queue_output: asyncio.Queue):
         pass
     except Exception as e:
         print(f"\n[Error] Receiving loop encountered error: {e}")
+        raise
 
 async def play_audio(audio_queue_output: asyncio.Queue):
     """Plays translated audio from the output queue."""
@@ -269,9 +270,11 @@ async def run(url: str, target_lang: str, original_volume: float = 0.08):
                 
     except Exception as e:
         print(f"[Error] Live session error: {e}")
+        return 1
 
     if ffmpeg_status:
         return 1
+    return 0
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Stream audio URL to Gemini Live Translate CLI")

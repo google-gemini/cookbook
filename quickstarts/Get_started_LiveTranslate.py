@@ -109,16 +109,19 @@ async def stream_audio_url(url: str, audio_queue: asyncio.Queue, original_playba
             sleep_time = expected_elapsed - actual_elapsed
             if sleep_time > 0:
                 await asyncio.sleep(sleep_time)
-    except asyncio.CancelledError:
-        pass
+        # EOF can arrive before ffmpeg reports a decoding failure.
+        returncode = await process.wait()
     finally:
         if process.returncode is None:
             try:
-                process.terminate()
-                await process.wait()
-            except Exception:
+                process.kill()
+            except ProcessLookupError:
                 pass
+            # Drain pending output if cancelled while the queue was full.
+            await process.communicate()
+    if returncode == 0:
         print("\n[Info] Audio stream finished.")
+    return returncode
 
 async def send_realtime(session, audio_queue: asyncio.Queue):
     """Sends audio from the input queue to the GenAI session."""
@@ -160,6 +163,7 @@ async def receive_responses(session, audio_queue_output: asyncio.Queue):
         pass
     except Exception as e:
         print(f"\n[Error] Receiving loop encountered error: {e}")
+        raise
 
 async def play_audio(audio_queue_output: asyncio.Queue):
     """Plays translated audio from the output queue."""
@@ -233,6 +237,7 @@ async def run(url: str, target_lang: str, original_volume: float = 0.08):
     model = "gemini-4-live-translate"
     print(f"[Info] Connecting to Gemini Live ({model})...")
     
+    ffmpeg_status = None
     try:
         async with client.aio.live.connect(model=model, config=config) as session:
             print("[Info] Connected successfully. Ready to stream!")
@@ -246,7 +251,9 @@ async def run(url: str, target_lang: str, original_volume: float = 0.08):
                 play_original_task = tg.create_task(play_original_audio(original_playback_queue))
                 
                 # Wait for the audio stream to finish reading
-                await stream_task
+                ffmpeg_status = await stream_task
+                if ffmpeg_status:
+                    print(f"[Error] ffmpeg exited with status {ffmpeg_status}")
                 
                 # Wait for all buffered input chunks to be sent to Gemini
                 await audio_queue_input.join()
@@ -263,6 +270,11 @@ async def run(url: str, target_lang: str, original_volume: float = 0.08):
                 
     except Exception as e:
         print(f"[Error] Live session error: {e}")
+        return 1
+
+    if ffmpeg_status:
+        return 1
+    return 0
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Stream audio URL to Gemini Live Translate CLI")
@@ -272,6 +284,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     try:
-        asyncio.run(run(args.url, args.target, args.original_volume))
+        raise SystemExit(asyncio.run(run(args.url, args.target, args.original_volume)))
     except KeyboardInterrupt:
         print("\n[Info] Interrupted by user. Exiting...")

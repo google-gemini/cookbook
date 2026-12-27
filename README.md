@@ -143,6 +143,8 @@ The Gemini API is a REST API. You can call it directly using tools like `curl` (
 
 Ask a question on the [Google AI Developer Forum](https://discuss.ai.google.dev/).
 
+For an annotated, code-first Python walkthrough of the `google-genai` SDK (inspired by Go by Example), see the community resource [Gemini by Example](https://geminibyexample.com).
+
 ## The Gemini API on Google Cloud Vertex AI
 
 For enterprise developers, the Gemini API is also available on Google Cloud Vertex AI. See [this repo](https://github.com/GoogleCloudPlatform/generative-ai) for examples.

@@ -141,24 +141,26 @@ async def send_realtime(session, audio_queue: asyncio.Queue):
 async def receive_responses(session, audio_queue_output: asyncio.Queue):
     """Receives responses from Gemini, plays audio and prints transcripts."""
     try:
-        async for response in session.receive():
-            server_content = response.server_content
-            if server_content:
-                # Handle model audio turn data
-                if server_content.model_turn:
-                    for part in server_content.model_turn.parts:
-                        if part.inline_data and isinstance(part.inline_data.data, bytes):
-                            audio_queue_output.put_nowait(part.inline_data.data)
+        # Each receive iterator covers one turn; keep listening until cancelled.
+        while True:
+            async for response in session.receive():
+                server_content = response.server_content
+                if server_content:
+                    # Handle model audio turn data
+                    if server_content.model_turn:
+                        for part in server_content.model_turn.parts:
+                            if part.inline_data and isinstance(part.inline_data.data, bytes):
+                                audio_queue_output.put_nowait(part.inline_data.data)
                 
-                # Print input (source) transcript
-                if server_content.input_transcription and server_content.input_transcription.text:
-                    lang = f" ({server_content.input_transcription.language_code})" if server_content.input_transcription.language_code else ""
-                    print(f"\n[Source{lang}] {server_content.input_transcription.text}", flush=True)
+                    # Print input (source) transcript
+                    if server_content.input_transcription and server_content.input_transcription.text:
+                        lang = f" ({server_content.input_transcription.language_code})" if server_content.input_transcription.language_code else ""
+                        print(f"\n[Source{lang}] {server_content.input_transcription.text}", flush=True)
                 
-                # Print output (translated) transcript
-                if server_content.output_transcription and server_content.output_transcription.text:
-                    lang = f" ({server_content.output_transcription.language_code})" if server_content.output_transcription.language_code else ""
-                    print(f"[Translation{lang}] {server_content.output_transcription.text}", flush=True)
+                    # Print output (translated) transcript
+                    if server_content.output_transcription and server_content.output_transcription.text:
+                        lang = f" ({server_content.output_transcription.language_code})" if server_content.output_transcription.language_code else ""
+                        print(f"[Translation{lang}] {server_content.output_transcription.text}", flush=True)
     except asyncio.CancelledError:
         pass
     except Exception as e:

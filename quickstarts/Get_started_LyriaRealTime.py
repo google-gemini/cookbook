@@ -22,7 +22,7 @@ To install the dependencies for this script, run:
 pip install pyaudio websockets
 ```
 
-Before running this script, ensure the `GOOGLE_API_KEY` environment
+Before running this script, ensure the `GEMINI_API_KEY` environment
 variable is set to the api-key you obtained from Google AI Studio.
 
 ## Run
@@ -30,7 +30,7 @@ variable is set to the api-key you obtained from Google AI Studio.
 To run the script:
 
 ```
-python LyriaRealTime_EAP.py
+python Get_started_LyriaRealTime.py
 ```
 
 The script takes a prompt from the command line and streams the audio back over
@@ -50,7 +50,7 @@ CHANNELS=2
 MODEL='models/lyria-realtime-exp'
 OUTPUT_RATE=48000
 
-api_key = os.environ.get("GOOGLE_API_KEY")
+api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 
 if api_key is None:
     print("Please enter your API key")

@@ -26,7 +26,7 @@ To install the dependencies for this script, run:
 
 ```
 brew install portaudio
-pip install -U google-genai pyaudio
+pip install -U "google-genai>=3.2.0" pyaudio
 ```
 
 If Python < 3.11, also install `pip install taskgroup`.
@@ -71,7 +71,7 @@ CHUNK_SIZE = 1024
 pya = pyaudio.PyAudio()
 
 
-client = genai.Client(http_options={"api_version": "v1alpha"})  # GEMINI_API_KEY must be set as env variable
+client = genai.Client(http_options={"api_version": "v1beta"})  # GEMINI_API_KEY must be set as env variable
 
 system_instruction = """
 You are a helpful and friendly AI assistant.
@@ -80,7 +80,7 @@ Anticipate user needs by clarifying ambiguous questions and always conclude your
 with an engaging follow-up question to keep the conversation flowing.
 """
 
-MODEL = "gemini-3.8-live"
+MODEL = "gemini-4-live"
 CONFIG = {
     "system_instruction": system_instruction,
     "response_modalities": ["AUDIO"],

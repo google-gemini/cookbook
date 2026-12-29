@@ -46,11 +46,10 @@ class TesterConfig:
     SECURITY_AUDITOR_FALLBACKS: List[str] = field(
         default_factory=lambda: [
             "gemini-3.1-pro-preview",
+            "gemini-helium",
             "gemini-4-hydrogen",
             "gemini-3.8-flash",
-            "gemini-3.7-flash",
             "gemini-3.6-flash",
-            "gemini-2.5-pro",
         ]
     )
 
@@ -58,11 +57,10 @@ class TesterConfig:
     OUTPUT_JUDGE_FALLBACKS: List[str] = field(
         default_factory=lambda: [
             "gemini-3.5-flash-lite",
+            "gemini-helium",
             "gemini-4-hydrogen",
             "gemini-3.8-flash",
-            "gemini-3.7-flash",
             "gemini-3.6-flash",
-            "gemini-2.5-flash",
         ]
     )
 
@@ -70,10 +68,9 @@ class TesterConfig:
     GROUNDED_VERIFIER_FALLBACKS: List[str] = field(
         default_factory=lambda: [
             "gemini-3.8-flash",
+            "gemini-helium",
             "gemini-4-hydrogen",
-            "gemini-3.7-flash",
             "gemini-3.6-flash",
-            "gemini-2.5-flash",
         ]
     )
 

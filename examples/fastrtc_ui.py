@@ -22,10 +22,10 @@ This script launches a pure-python web-based UI for the Gen AI SDK Voice Chat.
 To install the dependencies for this script, run:
 
 ```
-pip install fastrtc google-genai python-dotenv
+pip install fastrtc "google-genai>=3.2.0" python-dotenv
 ```
 
-If the `GOOGLE_API_KEY` environment variable is set,
+If the `GEMINI_API_KEY` environment variable is set,
 it will automatically be used. Otherwise, you will be prompted
 to enter it.
 
@@ -35,7 +35,7 @@ to enter it.
 To run the script:
 
 ```
-python live_api_ui.py
+python fastrtc_ui.py
 ```
 """
 
@@ -99,7 +99,7 @@ class GeminiHandler(AsyncStreamHandler):
 
         client = genai.Client(
             api_key=api_key or os.getenv("GEMINI_API_KEY"),
-            http_options={"api_version": "v1alpha"},
+            http_options={"api_version": "v1beta"},
         )
 
         config = LiveConnectConfig(
@@ -113,7 +113,7 @@ class GeminiHandler(AsyncStreamHandler):
             ),
         )
         async with client.aio.live.connect(
-            model="gemini-3.7-flash", config=config
+            model="gemini-4-live", config=config
         ) as session:
             async for audio in session.start_stream(
                 stream=self.stream(), mime_type="audio/pcm"
@@ -145,7 +145,7 @@ with gr.Blocks() as demo:
         <div style='text-align: center'>
             <h1>Gen AI SDK Voice Chat</h1>
             <p>Speak with Gemini using real-time audio streaming</p>
-            <p>Get an API Key <a href="https://support.google.com/googleapi/answer/6158862?hl=en">here</a></p>
+            <p>Get an API Key <a href="https://ai.google.dev/gemini-api/docs/api-key">here</a></p>
         </div>
     """
     )

@@ -69,7 +69,7 @@ module = await import("https://esm.sh/@google/genai@2.30.0");
 GoogleGenAI = module.GoogleGenAI;
 ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-MODEL_ID = "gemini-4-hydrogen"; // "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"
+MODEL_ID = "gemini-helium"; // "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"
 // [CODE ENDS]
 
 /* Markdown (render)
@@ -172,24 +172,39 @@ When you want to see a picture of a squirrel on your human's glowing rectangle, 
 
 All Gemini models since the 2.5 generation are thinking models, which means they first analyze your request and reason before generating the final response.
 
-In the Interactions API, you can control the thinking depth using `thinking_level` in `generation_config`. Gemini 4 Neon (`gemini-4-neon`) and Gemini 4 Hydrogen (`gemini-4-hydrogen`) support `"low"`, `"medium"`, `"high"` (their default), and `"xhigh"`; `gemini-4-carbon` and `gemini-4-argon` support `"low"`, `"medium"` (their default), and `"high"` (`"minimal"` is only supported on legacy Gemini 3.6 / 3.5 Flash models).
+In the Interactions API, you can control the thinking depth using `thinking_level` in `generation_config`. Gemini Helium (`gemini-helium`) supports all five levels (`"minimal"` for near-off thinking, `"low"`, `"medium"`, `"high"` default, and `"xhigh"`). Gemini 4 Neon (`gemini-4-neon`) and Gemini 4 Hydrogen (`gemini-4-hydrogen`) support `"low"`, `"medium"`, `"high"` (their default), and `"xhigh"`; `gemini-4-carbon` and `gemini-4-argon` support `"low"`, `"medium"` (their default), and `"high"`.
 
 To inspect the internal reasoning, iterate through `interaction.steps` and check for steps of type `"thought"`.
 */
 
 // [CODE STARTS]
-thinking_level = "high"; // "low", "medium", "high", "xhigh" (gemini-4-neon and gemini-4-hydrogen)
+thinking_level = "high"; // "minimal" (gemini-helium), "low", "medium", "high", "xhigh" (gemini-helium, gemini-4-neon, gemini-4-hydrogen)
 
+normalizedModelId = MODEL_ID.replace(/^models\//, "");
 if (
   thinking_level === "xhigh" &&
-  !["gemini-4-neon", "gemini-4-hydrogen"].includes(
-    MODEL_ID.replace(/^models\//, "")
+  !["gemini-helium", "gemini-4-neon", "gemini-4-hydrogen"].includes(
+    normalizedModelId
   )
 ) {
   console.log(
-    'thinking_level="xhigh" is only supported on gemini-4-neon and gemini-4-hydrogen; falling back to "high".'
+    'thinking_level="xhigh" is only supported on gemini-helium, gemini-4-neon, and gemini-4-hydrogen; falling back to "high".'
   );
   thinking_level = "high";
+} else if (
+  thinking_level === "minimal" &&
+  ![
+    "gemini-helium",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3-flash-preview",
+  ].includes(normalizedModelId)
+) {
+  console.log(
+    'thinking_level="minimal" is only supported on gemini-helium and Gemini 3 Flash/Flash-Lite; falling back to "low".'
+  );
+  thinking_level = "low";
 }
 
 interaction = await ai.interactions.create({
@@ -937,16 +952,20 @@ Apollo 11 was the first crewed mission to land on the Moon (July 1969, Sea of Tr
 <a name="caching"></a>
 ## Context caching
 
-With the Interactions API, context caching is handled automatically via **implicit caching**. When you use `previous_interaction_id` to continue a conversation or send shared prompt prefixes of 4,096 tokens or more, the server automatically reuses cached tokens from earlier turns (95% discount on Gemini 4 models), drastically reducing latency and token costs without manual cache management.
+With the Interactions API, context caching is handled automatically via **implicit caching**. When you use `previous_interaction_id` to continue a conversation or send shared prompt prefixes of 4,096 tokens or more, the server automatically reuses cached tokens from earlier turns (95% discount on Gemini Helium and Gemini 4 models), drastically reducing latency and token costs without manual cache management.
 
-For explicit caching use cases on Gemini 3 and 2.5 models (e.g. sharing a single static 500-page document cache across independent users), use `ai.caches.create` with `ai.models.generateContent` (explicit caching is not supported on Gemini 4 models). See the [Caching quickstart](../quickstarts/Caching.ipynb) for details.
+For explicit caching use cases on Gemini 3 and 2.5 models (e.g. sharing a single static 500-page document cache across independent users), use `ai.caches.create` with `ai.models.generateContent` (explicit caching is not supported on Gemini Helium or Gemini 4 models). See the [Caching quickstart](../quickstarts/Caching.ipynb) for details.
 */
 
 // [CODE STARTS]
 cacheSystemInstruction =
   "You are an expert researcher with extensive experience in mission transcripts.";
 
-if (!MODEL_ID.startsWith("gemini-4-")) {
+normalizedModelId = MODEL_ID.replace(/^models\//, "");
+if (
+  normalizedModelId !== "gemini-helium" &&
+  !normalizedModelId.startsWith("gemini-4-")
+) {
   cache = await ai.caches.create({
     model: MODEL_ID,
     config: {
@@ -989,7 +1008,7 @@ if (!MODEL_ID.startsWith("gemini-4-")) {
 
 /* Output Sample
 
-Skipping explicit cache creation for gemini-4-hydrogen (uses automatic implicit caching).
+Skipping explicit cache creation for gemini-helium (uses automatic implicit caching).
 
 */
 
@@ -1063,15 +1082,16 @@ Multimodal embedding dimensions: 3072
 
 /* Markdown (render)
 <a name="gemini4"></a><a name="gemini4migration"></a><a name="gemini3migration"></a>
-## Gemini 4 highlights and migrating from Gemini 3 & 2.5
+## Gemini Helium & Gemini 4 highlights and migrating from Gemini 3 & 2.5
 
-The [Gemini 4](https://ai.google.dev/gemini-api/docs/models) family—**[Gemini 4 Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen)** (`gemini-4-hydrogen`, default across free and paid tiers), **[Gemini 4 Neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon)** (`gemini-4-neon`), **[Gemini 4 Argon](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon)** (`gemini-4-argon`), and **[Gemini 4 Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon)** (`gemini-4-carbon`)—combines a unified 1M-token context window, long decode up to 1M output tokens, and simplified thinking controls:
+**[Gemini Helium](https://ai.google.dev/gemini-api/docs/models/gemini-helium)** (`gemini-helium`, default across free and paid tiers) and the [Gemini 4](https://ai.google.dev/gemini-api/docs/models) family—**[Gemini 4 Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen)** (`gemini-4-hydrogen`), **[Gemini 4 Neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon)** (`gemini-4-neon`), **[Gemini 4 Argon](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon)** (`gemini-4-argon`), and **[Gemini 4 Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon)** (`gemini-4-carbon`)—combine a unified 1M-token context window, long decode up to 1M output tokens, and simplified thinking controls:
 
-* **Interactions API:** Build stateful, tool-augmented workflows with `ai.interactions.create`. Server-side state persists via `previous_interaction_id`, and you can switch between `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-argon`, and `gemini-4-carbon` mid-conversation.
-* **Thinking:** Thinking is always enabled. Use `thinking_level` (`"low"`, `"medium"` default on Carbon/Argon, `"high"` default on `gemini-4-neon` and `gemini-4-hydrogen`, and `"xhigh"` supported on `gemini-4-neon` and `gemini-4-hydrogen`) in `generation_config`; `"minimal"` and `thinking_budget` are unsupported on Gemini 4.
+* **Interactions API:** Build stateful, tool-augmented workflows with `ai.interactions.create`. Server-side state persists via `previous_interaction_id`, and you can switch between `gemini-helium`, `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-argon`, and `gemini-4-carbon` mid-conversation.
+* **Thinking:** Thinking is always enabled. Use `thinking_level` in `generation_config`: `gemini-helium` supports all five levels (`"minimal"` for near-off thinking, `"low"`, `"medium"`, `"high"` default, and `"xhigh"`), while `gemini-4-neon` and `gemini-4-hydrogen` support `"low"`–`"xhigh"` (`"high"` default) and Carbon/Argon support `"low"`–`"high"` (`"medium"` default). `thinking_budget` is unsupported.
+* **Video & PDF defaults on Gemini Helium:** On supported SDKs (`@google/genai>=2.32.0`), `gemini-helium` defaults video parts to `"auto"` processing (short clips run statically, long videos run agentically; pass `"processing": "auto"` explicitly when `background: true`) and defaults PDFs to rendered page images (`page_image`) only (set `content_layers: ["page_image", "page_text"]` to include extracted text).
 * **Unified 1M context & long decode:** `max_output_tokens` covers `thinking + output` tokens combined (`>= 32768` recommended; `65536` synchronous cap). For outputs above 64K (up to `1,048,576` minus input), pass `background: true` and `max_output_tokens > 65536`.
-* **Sampling parameters:** Omit `temperature`, `top_k`, and `top_p` (ignored on Gemini 4 models).
-* **Context caching:** Gemini 4 uses automatic **implicit caching** (95% discount on shared prefixes `>= 4,096` tokens) instead of `ai.caches.create`.
+* **Sampling parameters:** Omit `temperature`, `top_k`, and `top_p` (ignored or rejected on Gemini Helium and Gemini 4 models).
+* **Context caching:** Gemini Helium and Gemini 4 use automatic **implicit caching** (95% discount on shared prefixes `>= 4,096` tokens) instead of `ai.caches.create`.
 * **Media resolution:** Use `resolution` (`"low"`, `"medium"`, `"high"`, `"ultra_high"`) on media parts to manage token consumption for dense PDFs and images.
 */
 

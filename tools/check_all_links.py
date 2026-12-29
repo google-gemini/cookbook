@@ -177,20 +177,21 @@ def filter_unfenced_lines(
 ) -> List[Tuple[int, str]]:
     """Filters lines to exclude content inside fenced code blocks per GFM rules."""
     result: List[Tuple[int, str]] = []
-    fence_backticks = 0
+    fence = ""
     for idx, line in enumerate(lines, start=start_index):
-        stripped = line.strip()
-        if fence_backticks == 0:
-            backticks = len(stripped) - len(stripped.lstrip("`"))
-            if backticks >= 3 and "`" not in stripped[backticks:]:
-                fence_backticks = backticks
-                continue
-        else:
-            backticks = len(stripped) - len(stripped.lstrip("`"))
-            if backticks >= fence_backticks and not stripped[backticks:].strip():
-                fence_backticks = 0
-                continue
-        if fence_backticks == 0:
+        # Preserve indented backtick fences in lists. A top-level tilde
+        # fence can have at most three leading spaces.
+        match = re.match(r"(?:\s*(`{3,})| {0,3}(~{3,}))(.*)", line.rstrip("\r\n"))
+        if match:
+            backticks, tildes, rest = match.groups()
+            markers = backticks or tildes
+            if fence:
+                if markers.startswith(fence) and not rest.strip(" \t"):
+                    fence = ""
+                    continue
+            elif tildes or "`" not in rest:
+                fence = markers
+        if not fence:
             result.append((idx, line))
     return result
 

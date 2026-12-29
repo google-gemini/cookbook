@@ -126,15 +126,19 @@ class AudioLoop:
         while True:
             turn = self.session.receive()
             async for response in turn:
+                server_content = response.server_content
+                if server_content is None:
+                    continue
+
                 # Discard pending playback only when the user interrupts.
-                if response.server_content and response.server_content.interrupted:
+                if server_content.interrupted:
                     while not self.audio_in_queue.empty():
                         self.audio_in_queue.get_nowait()
-                if data := response.data:
-                    self.audio_in_queue.put_nowait(data)
-                    continue
-                if text := response.text:
-                    print(text, end="")
+
+                if server_content.model_turn:
+                    for part in server_content.model_turn.parts or []:
+                        if part.inline_data:
+                            self.audio_in_queue.put_nowait(part.inline_data.data)
 
     async def play_audio(self):
         stream = await asyncio.to_thread(

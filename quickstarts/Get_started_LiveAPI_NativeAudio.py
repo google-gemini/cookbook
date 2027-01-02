@@ -114,7 +114,12 @@ class AudioLoop:
             kwargs = {}
         while True:
             data = await asyncio.to_thread(self.audio_stream.read, CHUNK_SIZE, **kwargs)
-            await self.out_queue.put({"data": data, "mime_type": "audio/pcm"})
+            await self.out_queue.put(
+                {
+                    "data": data,
+                    "mime_type": f"audio/pcm;rate={SEND_SAMPLE_RATE}",
+                }
+            )
 
     async def send_realtime(self):
         while True:
@@ -126,18 +131,19 @@ class AudioLoop:
         while True:
             turn = self.session.receive()
             async for response in turn:
-                if data := response.data:
-                    self.audio_in_queue.put_nowait(data)
+                server_content = response.server_content
+                if server_content is None:
                     continue
-                if text := response.text:
-                    print(text, end="")
 
-            # If you interrupt the model, it sends a turn_complete.
-            # For interruptions to work, we need to stop playback.
-            # So empty out the audio queue because it may have loaded
-            # much more audio than has played yet.
-            while not self.audio_in_queue.empty():
-                self.audio_in_queue.get_nowait()
+                # Discard pending playback only when the user interrupts.
+                if server_content.interrupted:
+                    while not self.audio_in_queue.empty():
+                        self.audio_in_queue.get_nowait()
+
+                if server_content.model_turn:
+                    for part in server_content.model_turn.parts or []:
+                        if part.inline_data:
+                            self.audio_in_queue.put_nowait(part.inline_data.data)
 
     async def play_audio(self):
         stream = await asyncio.to_thread(

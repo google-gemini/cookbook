@@ -151,6 +151,10 @@ class NotebookFormatter:
                 
             cell["metadata"] = metadata
             
+            # nbformat 4.0 has no "id" next to the metadata, and only code cells
+            # have an execution_count
+            cell.pop("id", None)
+
             if cell.get("cell_type") == "code":
                 if self.remove_outputs:
                     cell["outputs"] = []
@@ -160,6 +164,8 @@ class NotebookFormatter:
                         cell["outputs"] = []
                     if cell.get("execution_count") == 0:
                         cell["execution_count"] = None
+            else:
+                cell.pop("execution_count", None)
                         
             cleaned_cells.append(cell)
             

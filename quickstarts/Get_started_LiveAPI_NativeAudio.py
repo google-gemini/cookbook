@@ -114,7 +114,12 @@ class AudioLoop:
             kwargs = {}
         while True:
             data = await asyncio.to_thread(self.audio_stream.read, CHUNK_SIZE, **kwargs)
-            await self.out_queue.put({"data": data, "mime_type": "audio/pcm"})
+            await self.out_queue.put(
+                {
+                    "data": data,
+                    "mime_type": f"audio/pcm;rate={SEND_SAMPLE_RATE}",
+                }
+            )
 
     async def send_realtime(self):
         while True:
